@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FInix</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a84ff'/%3E%3Ctext x='16' y='22' font-size='16' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='white'%3EFi%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/splash.css">
+  <link rel="stylesheet" href="css/shell.css">
+  <link rel="stylesheet" href="css/apps.css">
+  <link rel="stylesheet" href="css/features.css">
+  <link rel="stylesheet" href="css/webapps.css">
+  <link rel="stylesheet" href="css/write.css">
+  <link rel="stylesheet" href="css/code.css">
+</head>
+<body>
+
+  <!-- Start-up animation (css/splash.css, js/kernel/splash-themes.js, js/kernel/splash.js) -->
+  <div id="splash" class="sp wait" role="status" aria-live="polite" aria-label="Starting FInix">
+    <canvas class="sp-fx" aria-hidden="true"></canvas>
+    <div class="sp-slash" aria-hidden="true"></div>
+
+    <div class="sp-cam" aria-hidden="true">
+      <div class="sp-shake">
+        <div class="sp-mist"></div>
+        <div class="sp-rays"><i></i></div>
+        <div class="sp-eye">
+          <div class="sp-glow"></div>
+          <div class="sp-ring r1"></div>
+          <div class="sp-ring r2"></div>
+          <div class="sp-ring r3"></div>
+          <div class="sp-ring r4"></div>
+          <div class="sp-beat"><div class="sp-emblem"></div></div>
+        </div>
+        <svg class="sp-splat s1" viewBox="0 0 200 200" aria-hidden="true"><path/></svg>
+        <svg class="sp-splat s2" viewBox="0 0 200 200" aria-hidden="true"><path/></svg>
+        <svg class="sp-splat s3" viewBox="0 0 200 200" aria-hidden="true"><path/></svg>
+      </div>
+    </div>
+
+    <div class="sp-title" aria-hidden="true"><span style="--i:0">F</span><span style="--i:1">I</span><span style="--i:2">n</span><span style="--i:3">i</span><span style="--i:4">x</span></div>
+    <div class="sp-kanji" aria-hidden="true"></div>
+    <div class="sp-foot">
+      <div class="sp-bar"><span class="sp-fill"></span></div>
+      <div class="sp-msg">Starting FInix</div>
+      <div class="sp-hint">Click or press Enter to skip</div>
+    </div>
+
+    <div class="sp-flash" aria-hidden="true"></div>
+    <div class="sp-wipe ink" aria-hidden="true"></div>
+    <div class="sp-wipe red" aria-hidden="true"></div>
+    <div class="sp-lid top" aria-hidden="true"></div>
+    <div class="sp-lid bottom" aria-hidden="true"></div>
+  </div>
+
+  <!-- The desktop -->
+  <div id="os">
+    <div id="wallpaper"></div>
+    <div id="desktop"></div>
+    <div id="windows"><div id="snap-preview"></div></div>
+
+    <header id="menubar">
+      <div class="mb-left">
+        <button id="mb-sys" class="mb-logo" title="FInix menu" aria-label="FInix menu">Fi</button>
+        <span id="mb-app" class="mb-app">Desktop</span>
+        <div id="mb-menus" class="mb-menus"></div>
+      </div>
+      <div class="mb-right">
+        <div id="mb-desks" class="mb-desks" role="toolbar" aria-label="Desktops"></div>
+        <button id="mb-mission" class="mb-btn" title="Mission Control (Ctrl+Up)" aria-label="Mission Control">▦</button>
+        <button id="mb-search" class="mb-btn" title="Spotlight search (Ctrl+Space)" aria-label="Spotlight search">🔍</button>
+        <button id="clock" class="mb-clock" title="Date and time"><span id="clock-date"></span><span id="clock-time"></span></button>
+      </div>
+    </header>
+
+    <nav id="dock" aria-label="Dock"><div id="dock-bar" class="dock-bar"></div></nav>
+
+    <div id="launchpad">
+      <div class="lp-inner">
+        <input id="lp-search" class="lp-search" type="search" placeholder="Search apps and files" spellcheck="false" aria-label="Search apps and files">
+        <button id="lp-add" class="lp-add" type="button">Add App</button>
+        <input id="app-folder" type="file" webkitdirectory hidden aria-hidden="true" tabindex="-1">
+        <div id="lp-grid" class="lp-grid"></div>
+        <div id="lp-files" class="lp-files"></div>
+      </div>
+    </div>
+
+    <div id="menu-layer"></div>
+    <div id="modal-layer"></div>
+    <div id="toast-layer"></div>
+
+    <!-- Lock screen and first-run setup (above the desktop, below dialogs) -->
+    <div id="lock" class="hidden"></div>
+  </div>
+
+  <!-- Kernel (order matters; classic scripts so index.html works from file://) -->
+  <script src="js/kernel/events.js" defer></script>
+  <script src="js/kernel/util.js" defer></script>
+  <script src="js/kernel/settings.js" defer></script>
+  <script src="js/kernel/account.js" defer></script>
+  <script src="js/kernel/vfs.js" defer></script>
+  <script src="js/kernel/ui.js" defer></script>
+  <script src="js/kernel/fsops.js" defer></script>
+  <script src="js/kernel/wm.js" defer></script>
+  <script src="js/kernel/apps.js" defer></script>
+  <script src="js/kernel/lock.js" defer></script>
+  <script src="js/kernel/splash-themes.js" defer></script>
+  <script src="js/kernel/splash.js" defer></script>
+  <script src="js/kernel/quicklook.js" defer></script>
+  <script src="js/kernel/notifications.js" defer></script>
+  <script src="js/kernel/widgets.js" defer></script>
+  <script src="js/kernel/shell.js" defer></script>
+  <script src="js/kernel/spotlight.js" defer></script>
+  <script src="js/kernel/desktops.js" defer></script>
+  <script src="js/kernel/missioncontrol.js" defer></script>
+  <script src="js/kernel/appinstall.js" defer></script>
+
+  <!-- Apps -->
+  <!-- Apps (Write and Code first: they claim .html and code files by default) -->
+  <script src="js/apps/docx.js" defer></script>
+  <script src="js/apps/write.js" defer></script>
+  <script src="js/apps/code.js" defer></script>
+  <script src="js/apps/explorer.js" defer></script>
+  <script src="js/apps/notepad.js" defer></script>
+  <script src="js/apps/calculator.js" defer></script>
+  <script src="js/apps/taskmanager.js" defer></script>
+  <script src="js/apps/clock.js" defer></script>
+  <script src="js/apps/cmd.js" defer></script>
+  <script src="js/apps/imageviewer.js" defer></script>
+  <script src="js/apps/settings.js" defer></script>
+  <script src="js/apps/webhost.js" defer></script>
+  <script src="js/apps/photopea.js" defer></script>
+
+  <!-- Boot -->
+  <script src="js/kernel/boot.js" defer></script>
+</body>
+</html>

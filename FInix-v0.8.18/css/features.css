@@ -1,0 +1,262 @@
+/* ==========================================================
+   FInix — styles for the v0.8 features (one section per feature)
+   ========================================================== */
+
+/* Get Info */
+.info-dialog { width: min(440px, 92vw); }
+.info-rows { display: grid; grid-template-columns: max-content 1fr; gap: 9px 18px; margin: 4px 0 0; font-size: 13px; }
+.info-rows dt { color: var(--muted); }
+.info-rows dd { margin: 0; word-break: break-word; }
+
+/* Night mode: a warm tint over everything; the dark theme is set by the kernel */
+#night-tint { position: fixed; inset: 0; z-index: 9400; pointer-events: none; background: #ff9a3c; mix-blend-mode: multiply; opacity: 0; transition: opacity .6s; }
+#night-tint.on { opacity: .14; }
+.night-times { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.night-time { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+.night-input { width: auto; }
+.set-note { margin: 10px 0 0; color: var(--muted); font-size: 12.5px; }
+
+/* Desktop widgets: frosted cards on the wallpaper; clicks pass through to the desktop */
+.wg-box { position: absolute; top: calc(var(--menubar-h) + 26px); right: 26px; z-index: 0; width: 230px; display: flex; flex-direction: column; gap: 14px; pointer-events: none; }
+.wg-card { padding: 16px 18px; color: #fff; border-radius: 20px; border: 1px solid rgba(255, 255, 255, .24); background: rgba(255, 255, 255, .16); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); text-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
+.wg-time { font-size: 46px; font-weight: 300; line-height: 1; letter-spacing: -.02em; }
+.wg-date { margin-top: 8px; font-size: 13px; opacity: .92; }
+.wg-label { font-size: 12px; opacity: .85; }
+.wg-big { margin-top: 4px; font-size: 26px; font-weight: 600; }
+.wg-sub { margin-top: 2px; font-size: 12px; opacity: .88; }
+
+/* Notification centre */
+.nc-panel { position: fixed; top: calc(var(--menubar-h) + 8px); right: 10px; z-index: 25000; width: min(360px, calc(100vw - 20px)); max-height: 60vh; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, .3); }
+.nc-head { flex: none; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px 6px; }
+.nc-title { font-weight: 600; }
+.nc-list { overflow: auto; padding: 0 8px 10px; }
+.nc-item { margin-top: 6px; padding: 9px 10px; border-radius: 9px; border-left: 3px solid var(--accent); background: var(--surface-2); }
+.nc-item.error { border-left-color: #ff3b30; }
+.nc-msg { font-size: 13px; line-height: 1.35; word-break: break-word; }
+.nc-time { margin-top: 3px; font-size: 11.5px; color: var(--muted); }
+.nc-empty { padding: 26px 10px; text-align: center; color: var(--muted); font-size: 13px; }
+
+/* Quick Look */
+.ql-layer { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 28px; background: rgba(8, 10, 18, .55); }
+.ql-box { width: min(900px, 100%); height: min(640px, 100%); display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 30px 80px rgba(0, 0, 0, .4); }
+.ql-head { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+.ql-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ql-hint { flex: none; color: var(--muted); font-size: 12px; }
+.ql-body { flex: 1; min-height: 0; overflow: auto; display: flex; align-items: center; justify-content: center; background: var(--bg); }
+.ql-body img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.ql-body video, .ql-body audio { max-width: 100%; max-height: 100%; }
+.ql-frame { width: 100%; height: 100%; border: 0; background: #fff; }
+.ql-body pre { align-self: stretch; margin: 0; padding: 16px; white-space: pre-wrap; word-break: break-word; font: 13px/1.5 var(--mono); }
+.ql-text { align-self: stretch; }
+.ql-note { padding: 24px; color: var(--muted); text-align: center; }
+
+/* ---------- Dock editing (v0.8.8) ---------- */
+.dock-item.dock-dragging { z-index: 2; }
+.dock-item.dock-dragging .dock-tile {
+  transform: translateY(-8px) scale(1.12) !important;   /* lifted while dragged; beats the magnify scale */
+  transition: none;
+}
+.dock-item.removing .dock-tile { opacity: .3; }
+.dock-item.removing .dock-dot { opacity: 0; }
+body.dock-editing, body.dock-editing * { cursor: grabbing !important; }
+
+/* ---------- Spotlight (v0.8.9) ---------- */
+.spot-overlay {
+  position: fixed; inset: var(--menubar-h) 0 0 0; z-index: 15;
+  display: none; justify-content: center; align-items: flex-start;
+  padding-top: 64px;
+  background: rgba(10, 12, 20, .12);
+}
+.spot-overlay.open { display: flex; }
+.spot-panel {
+  width: min(620px, calc(100vw - 32px)); max-height: calc(100vh - 140px);
+  display: flex; flex-direction: column; gap: 6px; padding: 10px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(30px) saturate(1.7); backdrop-filter: blur(30px) saturate(1.7);
+  border: 1px solid var(--glass-border); border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.spot-input {
+  width: 100%; padding: 12px 14px; border: 0; outline: none;
+  background: transparent; color: var(--text); font: inherit; font-size: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.spot-input::placeholder { color: var(--muted); }
+.spot-list { overflow-y: auto; padding: 2px 0 4px; }
+.spot-title { padding: 10px 12px 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.spot-row {
+  display: flex; align-items: center; gap: 12px; padding: 7px 10px;
+  border-radius: 10px; color: var(--text); cursor: default;
+}
+.spot-row.active { background: var(--accent); color: var(--accent-text); }
+.spot-icon {
+  width: 30px; height: 30px; flex: none; display: grid; place-items: center;
+  font-size: 20px; border-radius: 8px;
+}
+.spot-text { display: flex; flex-direction: column; min-width: 0; }
+.spot-name, .spot-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spot-name { font-size: 15px; }
+.spot-sub { font-size: 12px; opacity: .72; }
+.spot-hint { padding: 14px 12px; font-size: 14px; color: var(--muted); }
+
+/* ---------- Multiple desktops (v0.8.10) ---------- */
+.window.off-desk { display: none; }
+.mb-desks { display: flex; align-items: center; gap: 2px; margin-right: 6px; }
+.desk-btn {
+  min-width: 22px; height: 20px; padding: 0 6px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--text); font: inherit; font-size: 12px; font-weight: 600;
+  cursor: default;
+}
+.desk-btn:hover { background: var(--hover); }
+.desk-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
+.desk-btn.desk-add { font-size: 14px; font-weight: 500; }
+.desk-btn:disabled { opacity: .35; }
+body.desk-switching .window:not(.off-desk) { animation: deskIn .22s ease-out; }
+@keyframes deskIn { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
+
+/* ---------- Mission Control (v0.8.11) ---------- */
+.mc-overlay {
+  position: fixed; inset: var(--menubar-h) 0 0 0; z-index: 16;
+  display: flex; flex-direction: column; align-items: center; gap: 30px;
+  padding: 36px 32px 120px; overflow-y: auto;
+  background: rgba(12, 14, 22, .46);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2);
+  opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility .2s;
+}
+.mc-overlay.open { opacity: 1; visibility: visible; }
+.mc-desks { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.mc-desk {
+  width: 150px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 8px; border: 0; border-radius: 12px; background: transparent;
+  color: #fff; font: inherit; cursor: default;
+}
+.mc-thumb {
+  width: 150px; height: 94px; display: grid; place-items: center; box-sizing: border-box;
+  border-radius: 10px; border: 2px solid transparent;
+  background: rgba(255, 255, 255, .16); font-size: 26px; font-weight: 500;
+}
+.mc-desk:hover .mc-thumb { background: rgba(255, 255, 255, .26); }
+.mc-desk.current .mc-thumb { border-color: var(--accent); }
+.mc-label { font-size: 13px; text-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+.mc-count { font-size: 12px; opacity: .75; }
+.mc-wins {
+  width: min(1000px, 100%); display: grid; gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+.mc-win {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0;
+  padding: 16px 10px; border: 0; border-radius: 14px;
+  background: rgba(255, 255, 255, .12); color: #fff; font: inherit; cursor: default;
+}
+.mc-win:hover { background: rgba(255, 255, 255, .24); }
+.mc-icon { font-size: 40px; line-height: 1; }
+.mc-title, .mc-sub { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-title { font-size: 14px; }
+.mc-sub { font-size: 12px; opacity: .75; }
+.mc-empty { color: #fff; opacity: .85; font-size: 15px; }
+
+/* ---------- Task Manager (v0.8.12) ---------- */
+.tm { display: flex; flex-direction: column; gap: 10px; height: 100%; box-sizing: border-box; padding: 14px; font-size: 13px; color: var(--text); }
+.tm-summary { font-size: 12px; color: var(--muted); }
+.tm-list { flex: 1; min-height: 0; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }
+.tm-row {
+  display: grid; grid-template-columns: 1.7fr 1.2fr 1fr .8fr auto; align-items: center; gap: 10px;
+  padding: 8px 12px; min-width: 0;
+}
+.tm-row + .tm-row { border-top: 1px solid var(--border); }
+.tm-head { font-size: 11px; font-weight: 600; color: var(--muted); }
+.tm-app { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tm-app span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm-btns { display: flex; gap: 6px; }
+.tm-btn {
+  padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font: inherit; font-size: 12px; cursor: default;
+}
+.tm-btn:hover { background: var(--hover); }
+.tm-btn.danger { color: #d70015; }
+.tm-closing { color: #d70015; }
+.tm-empty { padding: 24px; text-align: center; color: var(--muted); }
+.tm-note { font-size: 11px; color: var(--muted); }
+
+/* ---------- Clock app (v0.8.13) ---------- */
+.clk { display: flex; flex-direction: column; gap: 12px; height: 100%; box-sizing: border-box; padding: 14px; color: var(--text); font-size: 13px; }
+.clk-seg { display: flex; gap: 2px; padding: 3px; border-radius: 9px; background: var(--hover); }
+.clk-tab {
+  flex: 1; padding: 5px 6px; border: 0; border-radius: 7px; background: transparent;
+  color: var(--text); font: inherit; font-size: 12px; cursor: default;
+}
+.clk-tab[aria-pressed="true"] { background: var(--surface); box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
+.clk-pane { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; }
+.clk-pane.off { display: none; }
+.clk-big { font-size: 40px; font-weight: 300; text-align: center; font-variant-numeric: tabular-nums; padding: 6px 0; }
+.clk-sub { text-align: center; color: var(--muted); }
+.clk-form { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.clk-form.center { justify-content: center; }
+.clk-grow { flex: 1; min-width: 120px; }
+.clk-input {
+  padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font: inherit;
+}
+.clk-num { width: 64px; text-align: center; }
+.clk-sep { color: var(--muted); }
+.clk-btn {
+  padding: 6px 14px; border-radius: 7px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font: inherit; cursor: default;
+}
+.clk-btn.primary { background: var(--accent); border-color: transparent; color: var(--accent-text); }
+.clk-btn:disabled { opacity: .4; }
+.clk-chips { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.clk-chip {
+  padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--hover); color: var(--text); font: inherit; font-size: 12px; cursor: default;
+}
+.clk-list { flex: 1; min-height: 0; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }
+.clk-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; }
+.clk-row + .clk-row { border-top: 1px solid var(--border); }
+.clk-alarm-time { font-size: 18px; font-variant-numeric: tabular-nums; min-width: 92px; }
+.clk-alarm-time.off { color: var(--muted); }
+.clk-alarm-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clk-mono { font-variant-numeric: tabular-nums; min-width: 84px; text-align: right; }
+.clk-muted { color: var(--muted); }
+.clk-empty { padding: 20px; text-align: center; color: var(--muted); }
+.clk-icon {
+  width: 26px; height: 26px; border-radius: 13px; border: 0; background: transparent;
+  color: var(--muted); font: inherit; font-size: 15px; cursor: default;
+}
+.clk-icon:hover { background: var(--hover); color: var(--text); }
+.clk-switch { accent-color: var(--accent); width: 16px; height: 16px; }
+.clk-cal-head { display: flex; align-items: center; justify-content: space-between; }
+.clk-cal-title { font-size: 15px; font-weight: 600; }
+.clk-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.clk-cal-dow { text-align: center; font-size: 11px; color: var(--muted); padding: 4px 0; }
+.clk-cal-day {
+  text-align: center; padding: 8px 0; border-radius: 8px; font-variant-numeric: tabular-nums;
+}
+.clk-cal-day.today { background: var(--accent); color: var(--accent-text); font-weight: 600; }
+.clk-cal-day.empty { visibility: hidden; }
+
+/* ---------- Add App (v0.8.14) ---------- */
+.lp-add {
+  padding: 7px 18px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .35);
+  background: rgba(255, 255, 255, .2); color: #fff; font: inherit; font-size: 14px; cursor: default;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+.lp-add:hover { background: rgba(255, 255, 255, .32); }
+.lp-add:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#launchpad.drop { outline: 3px dashed rgba(255, 255, 255, .7); outline-offset: -18px; }
+
+/* ---------- added apps (v0.8.16) ---------- */
+.app-frame { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+.app-error { padding: 20px; color: var(--muted); }
+
+/* ---------- Command Prompt (v0.8.18) ---------- */
+.cmd-app { --cmd-fg: #e6e6e6; --cmd-bg: #161616; display: flex; flex-direction: column; height: 100%; min-height: 0;
+  background: var(--cmd-bg); color: var(--cmd-fg); font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.cmd-out { flex: 1; min-height: 0; overflow: auto; padding: 10px 14px 4px; cursor: text; }
+.cmd-line { margin: 0; min-height: 1.45em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmd-line.err { color: #ff8a80; }
+.cmd-row { display: flex; align-items: baseline; padding: 0 14px 10px; }
+.cmd-prompt { flex: none; white-space: pre; }
+.cmd-input { flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; outline: 0; background: transparent;
+  color: inherit; font: inherit; caret-color: currentColor; }
+.cmd-input:disabled { opacity: .6; }

@@ -1,0 +1,479 @@
+/* ==========================================================
+   FInix — start-up animation: "the eye opens"
+   The choreography is CSS on fixed delays, so it plays while the
+   kernel loads. js/kernel/splash.js turns the iris, drives the
+   embers and the progress bar, handles skip, and plays the blink.
+
+   Timeline, ms after page start:
+     50    void and red mist
+     140   a slash across the screen
+     350   the eye opens (spins in)
+     880   three tomoe appear, one after another
+     1100  progress bar and hint arrive
+     1300  three heartbeats; rings ripple out
+     2000  IMPACT: one flash, shake, speed lines, ink; embers rush
+     2500  manga wipe (dark, then red); the camera zooms away
+     3300  FInix letters and the vertical 起動中
+     4500  the blink (js): lids close, lock screen is built, lids open
+   ========================================================== */
+
+.sp {
+  --sp-void: #070204;
+  --sp-ink: #030102;
+  --sp-wine: #2a0309;
+  --sp-deep: #6e0610;
+  --sp-red: #d7131f;
+  --sp-hot: #ff3b2f;
+  --sp-paper: #f3ead6;
+  --eye: min(44vmin, 380px);
+  --mist-1: rgba(215, 19, 31, .62);
+  --mist-2: rgba(110, 6, 16, .4);
+  --mist-3: rgba(40, 0, 4, .2);
+  --glow-1: rgba(255, 40, 30, .6);
+  --glow-2: rgba(215, 19, 31, .26);
+  --glow-shadow: rgba(255, 40, 30, .7);
+  --ring-glow: rgba(255, 59, 47, .55);
+  --ray: rgba(255, 236, 224, .95);
+  --slash-glow: rgba(255, 59, 47, .7);
+  --kanji-glow: rgba(255, 59, 47, .45);
+  --bar-glow: rgba(255, 59, 47, .8);
+  --seam-glow: rgba(255, 59, 47, .7);
+  --splat: #6e0610;
+  position: fixed; inset: 0; z-index: 40000;
+  background: var(--sp-void);
+  color: var(--sp-paper);
+  overflow: hidden; isolation: isolate;
+  font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  transition: opacity .42s ease;
+}
+.sp.fade { opacity: 0; }
+.sp.gone { display: none; }
+
+/* ---------- layers, back to front ---------- */
+
+.sp-fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+
+.sp-slash {
+  position: absolute; left: -5%; right: -5%; top: 46%; height: 3px; margin-top: -1.5px; z-index: 2;
+  transform: skewX(-22deg) scaleX(0);
+  background: linear-gradient(90deg, transparent, var(--sp-hot) 22%, #fff 50%, var(--sp-hot) 78%, transparent);
+  box-shadow: 0 0 18px 2px var(--slash-glow);
+  animation: spSlash .5s .14s cubic-bezier(.7, 0, .2, 1) both, spSlashOut .36s .64s ease-in both;
+}
+
+/* the camera: everything that shakes and zooms away at the impact */
+.sp-cam { position: absolute; inset: 0; z-index: 1; animation: spCam .5s 2.5s cubic-bezier(.5, 0, .8, .4) both; }
+.sp-shake { position: absolute; inset: 0; animation: spShake .42s 2s both; }
+
+.sp-mist {
+  position: absolute; inset: -25%;
+  background: radial-gradient(circle at 50% 46%, var(--mist-1) 0, var(--mist-2) 22%, var(--mist-3) 42%, transparent 60%);
+  animation: spMist 1.4s .05s cubic-bezier(.2, .7, .2, 1) both, spBreath 3.4s 1.5s ease-in-out infinite alternate;
+}
+
+.sp-rays { position: absolute; inset: 0; opacity: 0; animation: spRays 1.2s 2s ease-out both; }
+.sp-rays i {
+  position: absolute; inset: 0; display: block;
+  background: repeating-conic-gradient(from 0deg at 50% 46%, var(--ray) 0deg .7deg, transparent 1.7deg 7.5deg);
+  -webkit-mask: radial-gradient(circle at 50% 46%, transparent 14%, #000 26%, #000 58%, transparent 74%);
+          mask: radial-gradient(circle at 50% 46%, transparent 14%, #000 26%, #000 58%, transparent 74%);
+  animation: spRaySpin 9s linear infinite;
+}
+
+/* the eye */
+.sp-eye {
+  position: absolute; left: 50%; top: 46%; width: var(--eye); height: var(--eye);
+  transform: translate(-50%, -50%);
+  animation: spEyeIn .8s .35s cubic-bezier(.2, 1.2, .35, 1) both;
+}
+.sp-beat { position: absolute; inset: 0; animation: spBeat .42s 1.3s ease-in-out 3; }
+.sp-glow {
+  position: absolute; inset: -24%; border-radius: 50%;
+  background: radial-gradient(circle, var(--glow-1) 0, var(--glow-2) 38%, transparent 66%);
+  animation: spGlow .8s .45s both, spGlowPulse 1.6s 1.25s ease-in-out infinite alternate;
+}
+.sp-svg {
+  position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
+  filter: drop-shadow(0 0 22px var(--glow-shadow));
+}
+.sp-pupil { transform-box: fill-box; transform-origin: 50% 50%; animation: spPupil .6s 1.2s cubic-bezier(.3, 1.4, .5, 1) both; }
+.tm-pop { transform-box: fill-box; transform-origin: 50% 50%; animation: spPop .42s cubic-bezier(.3, 1.7, .5, 1) both; }
+.tm-pop.d1 { animation-delay: .88s; }
+.tm-pop.d2 { animation-delay: 1s; }
+.tm-pop.d3 { animation-delay: 1.12s; }
+.sp-glint { transform-box: fill-box; transform-origin: 50% 50%; animation: spPop .5s .7s both; }
+
+.sp-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 2px solid var(--sp-hot); box-shadow: 0 0 14px var(--ring-glow);
+  opacity: 0; animation: spRing 1s cubic-bezier(.16, 1, .3, 1) forwards;
+}
+.sp-ring.r1 { animation-delay: 1.35s; }
+.sp-ring.r2 { animation-delay: 1.56s; }
+.sp-ring.r3 { animation-delay: 1.77s; }
+.sp-ring.r4 { border-width: 5px; animation: spRing .9s 2s cubic-bezier(.16, 1, .3, 1) forwards; }
+
+.sp-splat { position: absolute; width: 32vmin; height: 32vmin; max-width: 300px; max-height: 300px; fill: var(--splat); opacity: 0; animation: spSplat .55s cubic-bezier(.2, 1.5, .4, 1) both; }
+.sp-splat.s1 { left: 3%; top: 7%; animation-delay: 2.06s; }
+.sp-splat.s2 { right: 2%; bottom: 9%; width: 40vmin; height: 40vmin; max-width: 380px; max-height: 380px; animation-delay: 2.1s; }
+.sp-splat.s3 { right: 20%; top: 5%; width: 16vmin; height: 16vmin; max-width: 140px; max-height: 140px; animation-delay: 2.14s; }
+
+/* the wordmark, the kanji and the progress foot */
+.sp-title {
+  position: absolute; left: 50%; top: 46%; z-index: 3;
+  transform: translate(-50%, -50%) skewX(-10deg);
+  display: flex; white-space: nowrap;
+  font-size: clamp(48px, 13vw, 150px); font-weight: 900; line-height: 1; letter-spacing: -.035em;
+}
+.sp-title span {
+  display: inline-block;
+  text-shadow: .06em .06em 0 var(--sp-red);
+  animation-name: spLetter; animation-duration: .62s; animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(.2, 1.25, .3, 1);
+  animation-delay: calc(3.3s + var(--i) * 80ms);
+}
+
+.sp-kanji {
+  position: absolute; right: 7vw; top: 50%; z-index: 3;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl; letter-spacing: .32em;
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", "Songti SC", "MS Mincho", serif;
+  font-size: clamp(26px, 4vw, 52px); font-weight: 700;
+  color: var(--kanji-color, var(--sp-hot)); text-shadow: 0 0 18px var(--kanji-glow);
+  animation: spKanji .7s 3.5s cubic-bezier(.7, 0, .2, 1) both;
+}
+
+.sp-foot {
+  position: absolute; left: 50%; bottom: 12vh; z-index: 3;
+  width: min(280px, 72vw);
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  animation: spRise .7s 1.1s cubic-bezier(.2, .8, .2, 1) both;
+}
+.sp-bar { width: 100%; height: 4px; overflow: hidden; background: rgba(243, 234, 214, .14); transform: skewX(-18deg); }
+.sp-bar span {
+  display: block; width: 0; height: 100%;
+  background: linear-gradient(90deg, var(--sp-deep), var(--sp-hot));
+  box-shadow: 0 0 12px var(--bar-glow);
+}
+.sp-msg { font: 500 12.5px/1.2 var(--font); color: rgba(243, 234, 214, .62); min-height: 15px; letter-spacing: .02em; text-align: center; }
+.sp-hint { font: 500 11.5px/1.2 var(--font); color: rgba(243, 234, 214, .38); animation: spFade .8s 1.2s both; }
+
+/* the impact and the manga wipe */
+.sp-flash { position: absolute; inset: 0; z-index: 5; background: var(--sp-paper); opacity: 0; pointer-events: none; animation: spFlash .4s 2s ease-out both; }
+.sp-wipe { position: absolute; top: -10%; bottom: -10%; left: -20%; right: -20%; z-index: 6; transform: translateX(-120%) skewX(-16deg); pointer-events: none; }
+.sp-wipe.ink { background: var(--sp-wine); animation: spWipe 1s 2.5s cubic-bezier(.6, 0, .4, 1) both; }
+.sp-wipe.red { background: var(--sp-red); animation: spWipe 1s 2.57s cubic-bezier(.6, 0, .4, 1) both; }
+
+/* the blink: two lids meet over the screen, then part */
+.sp-lid {
+  position: absolute; left: 0; right: 0; height: 50%; z-index: 9;
+  background: var(--sp-ink);
+  transition: transform .5s cubic-bezier(.7, 0, .2, 1);
+}
+.sp-lid.top { top: 0; transform: translateY(-101%); }
+.sp-lid.bottom { bottom: 0; transform: translateY(101%); }
+.sp-lid.top::after, .sp-lid.bottom::before {
+  content: ""; position: absolute; left: 0; right: 0; height: 2px;
+  background: var(--sp-hot); box-shadow: 0 0 18px 4px var(--seam-glow);
+}
+.sp-lid.top::after { bottom: 0; }
+.sp-lid.bottom::before { top: 0; }
+.sp.leaving .sp-lid.top, .sp.leaving .sp-lid.bottom { transform: translateY(0); }
+.sp.open .sp-lid.top { transform: translateY(-101%); transition-duration: .72s; }
+.sp.open .sp-lid.bottom { transform: translateY(101%); transition-duration: .72s; }
+
+/* reduced motion: no choreography, the wordmark and progress only */
+.sp.reduce .sp-cam, .sp.reduce .sp-slash, .sp.reduce .sp-wipe, .sp.reduce .sp-lid,
+.sp.reduce .sp-flash, .sp.reduce .sp-kanji, .sp.reduce .sp-fx, .sp.reduce .sp-hint { display: none; }
+.sp.reduce, .sp.reduce *, .sp.reduce *::before, .sp.reduce *::after { animation: none !important; }
+
+/* waiting for the first press (js/kernel/splash.js): the choreography is held at its start */
+.sp.wait * { animation-play-state: paused !important; }
+.sp.wait .sp-foot { animation: none; }   /* the prompt shows at once, not at its fade-in start */
+
+/* ---------- keyframes ---------- */
+@keyframes spSlash { from { transform: skewX(-22deg) scaleX(0); } to { transform: skewX(-22deg) scaleX(1); } }
+@keyframes spSlashOut { from { opacity: 1; transform: skewX(-22deg) scaleY(1); } to { opacity: 0; transform: skewX(-22deg) scaleY(9); } }
+@keyframes spCam { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.35); } }
+@keyframes spShake {
+  0%, 100% { transform: translate(0, 0); }
+  12% { transform: translate(-9px, 5px); }
+  24% { transform: translate(8px, -6px); }
+  36% { transform: translate(-6px, -3px); }
+  48% { transform: translate(5px, 4px); }
+  62% { transform: translate(-3px, 2px); }
+  78% { transform: translate(2px, -1px); }
+}
+@keyframes spMist { from { opacity: 0; transform: scale(.45); } to { opacity: 1; transform: scale(1); } }
+@keyframes spBreath { from { transform: scale(1); opacity: 1; } to { transform: scale(1.08); opacity: .78; } }
+@keyframes spRays { from { opacity: 0; } 18% { opacity: .95; } to { opacity: .55; } }
+@keyframes spRaySpin { to { transform: rotate(360deg); } }
+@keyframes spEyeIn {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.08) rotate(-420deg); }
+  30% { opacity: 1; }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+}
+@keyframes spBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@keyframes spGlow { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+@keyframes spGlowPulse { from { opacity: 1; transform: scale(1); } to { opacity: .6; transform: scale(1.12); } }
+@keyframes spPupil { from { transform: scale(1.9); } to { transform: scale(1); } }
+@keyframes spPop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+@keyframes spRing { from { opacity: .95; transform: scale(.7); } to { opacity: 0; transform: scale(2.5); } }
+@keyframes spSplat { from { opacity: 0; transform: scale(0) rotate(-40deg); } to { opacity: .9; transform: scale(1) rotate(0deg); } }
+@keyframes spFlash { 0% { opacity: 0; } 8% { opacity: .9; } 100% { opacity: 0; } }
+@keyframes spWipe {
+  0% { transform: translateX(-120%) skewX(-16deg); }
+  46%, 54% { transform: translateX(0) skewX(-16deg); }
+  100% { transform: translateX(120%) skewX(-16deg); }
+}
+@keyframes spLetter {
+  from { opacity: 0; transform: translateY(.5em) scale(1.6); filter: blur(8px); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes spKanji { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes spRise {
+  from { opacity: 0; transform: translateX(-50%) translateY(14px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+@keyframes spFade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- theme parts ---------- */
+.sp-emblem { position: absolute; inset: 0; }
+.sp-orb { transform-box: fill-box; transform-origin: 50% 50%; animation: spOrbPulse 2.4s 1s ease-in-out infinite alternate; }
+.sp-core { transform-box: fill-box; transform-origin: 50% 50%; animation: spPop .5s 1.2s both; }
+.six-eye {
+  transform-box: fill-box; transform-origin: 50% 50%;
+  transform: scaleY(.04); opacity: 0;
+  animation: spEyeOpen .6s cubic-bezier(.2, 1.3, .4, 1) both;
+}
+@keyframes spOrbPulse { from { transform: scale(.92); opacity: .85; } to { transform: scale(1.08); opacity: 1; } }
+@keyframes spEyeOpen {
+  from { transform: scaleY(.04); opacity: 0; }
+  35% { opacity: 1; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+/* ---------- colour sets ---------- */
+.sp.theme-six-eyes {
+  --sp-void: #02050b;
+  --sp-ink: #010309;
+  --sp-wine: #071d3a;
+  --sp-deep: #0b3f8a;
+  --sp-red: #2a7fd6;
+  --sp-hot: #7fd8ff;
+  --sp-paper: #e6f6ff;
+  --mist-1: rgba(42, 127, 214, .6);
+  --mist-2: rgba(11, 63, 138, .4);
+  --mist-3: rgba(2, 10, 30, .2);
+  --glow-1: rgba(96, 200, 255, .6);
+  --glow-2: rgba(42, 127, 214, .26);
+  --glow-shadow: rgba(96, 200, 255, .75);
+  --ring-glow: rgba(127, 216, 255, .6);
+  --ray: rgba(222, 246, 255, .95);
+  --slash-glow: rgba(127, 216, 255, .75);
+  --kanji-color: #9fe2ff;
+  --kanji-glow: rgba(127, 216, 255, .5);
+  --bar-glow: rgba(127, 216, 255, .8);
+  --seam-glow: rgba(127, 216, 255, .75);
+  --splat: rgba(42, 127, 214, .8);
+}
+
+/* ==========================================================
+   Block build: blocks drop into a dark grid, then the name is built from blocks.
+   The tower stays in the camera, so the impact and zoom are kept.
+   ========================================================== */
+.sp.theme-block-build {
+  --sp-void: #061009;
+  --sp-ink: #030806;
+  --sp-wine: #0c2412;
+  --sp-deep: #2e7a22;
+  --sp-red: #5fb14a;
+  --sp-hot: #9be37f;
+  --sp-paper: #eef5e6;
+  --mist-1: rgba(95, 177, 74, .42);
+  --mist-2: rgba(46, 122, 34, .28);
+  --mist-3: rgba(6, 30, 10, .15);
+  --glow-1: rgba(155, 227, 127, .4);
+  --glow-2: rgba(95, 177, 74, .16);
+  --glow-shadow: rgba(155, 227, 127, .5);
+  --ring-glow: rgba(155, 227, 127, .5);
+  --ray: rgba(220, 255, 210, .8);
+  --slash-glow: rgba(155, 227, 127, .7);
+  --kanji-color: #9be37f;
+  --kanji-glow: rgba(155, 227, 127, .4);
+  --bar-glow: rgba(155, 227, 127, .8);
+  --seam-glow: rgba(155, 227, 127, .7);
+  --splat: #2e7a22;
+  background-color: var(--sp-void);
+  background-image:
+    linear-gradient(rgba(155, 227, 127, .07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(155, 227, 127, .07) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+.sp.theme-block-build .sp-slash, .sp.theme-block-build .sp-rays, .sp.theme-block-build .sp-ring { display: none; }
+.sp.theme-block-build .sp-beat { animation: none; }
+.sp.theme-block-build .sp-eye { animation: spBlockStage .6s .25s cubic-bezier(.2, 1, .3, 1) both; }
+.sp.theme-block-build .sp-title { transform: translate(-50%, -50%); }
+.sp.theme-block-build .sp-title span {
+  animation-name: spBlockLetter; animation-duration: .55s; animation-timing-function: cubic-bezier(.3, 1.4, .5, 1);
+  text-shadow: .035em .035em 0 #2e7a22, .07em .07em 0 #1c4d15, .105em .105em 0 #07140a;
+}
+.sp .blk { transform-box: fill-box; transform-origin: 50% 100%; animation: spBlockDrop .5s both; }
+.sp .blk polygon { stroke: #07140a; stroke-width: 1.4; stroke-linejoin: round; }
+
+/* ==========================================================
+   Crafting grid: the table stays in view; ingredients follow the bar,
+   and the result lights up when the grid is full.
+   ========================================================== */
+.sp.theme-crafting-grid {
+  --sp-void: #0d0804;
+  --sp-ink: #080502;
+  --sp-wine: #2a1a0b;
+  --sp-deep: #7a4a1c;
+  --sp-red: #a86a2a;
+  --sp-hot: #f2b24a;
+  --sp-paper: #f6ecd6;
+  --eye: min(34vmin, 280px);
+  --mist-1: rgba(242, 178, 74, .36);
+  --mist-2: rgba(122, 74, 28, .28);
+  --mist-3: rgba(30, 15, 4, .15);
+  --glow-1: rgba(242, 178, 74, .42);
+  --glow-2: rgba(242, 178, 74, .15);
+  --glow-shadow: rgba(242, 178, 74, .55);
+  --ring-glow: rgba(242, 178, 74, .5);
+  --ray: rgba(255, 236, 190, .7);
+  --slash-glow: rgba(242, 178, 74, .6);
+  --kanji-color: #f2b24a;
+  --kanji-glow: rgba(242, 178, 74, .4);
+  --bar-glow: rgba(242, 178, 74, .8);
+  --seam-glow: rgba(242, 178, 74, .7);
+  --splat: #7a4a1c;
+}
+.sp.theme-crafting-grid .sp-eye { top: 21%; animation: spCraftIn .6s .25s ease-out both; }
+.sp.theme-crafting-grid .sp-beat { animation: none; }
+.sp.theme-crafting-grid .sp-cam { animation: none; }
+.sp.theme-crafting-grid .sp-slash, .sp.theme-crafting-grid .sp-rays, .sp.theme-crafting-grid .sp-ring,
+.sp.theme-crafting-grid .sp-splat, .sp.theme-crafting-grid .sp-wipe { display: none; }
+.sp.theme-crafting-grid.reduce .sp-cam { display: block; }   /* reduced motion: the table is still shown, filled to the bar */
+
+.sp .cg-panel { fill: #1b120b; stroke: #5a3a1c; stroke-width: 3; }
+.sp .cg-slot { fill: #241710; stroke: #7a5230; stroke-width: 2; animation: spCgSlot .45s both; animation-delay: calc(.3s + var(--k) * 45ms); }
+.sp .cg-item { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
+.sp .cg-item.in { opacity: 1; animation: spCgDrop .55s cubic-bezier(.3, 1.3, .5, 1) both; }
+.sp .cg-arrow { fill: #6b4522; }
+.sp .cg-frame { fill: #241710; stroke: #7a5230; stroke-width: 2; }
+.sp .cg-logo {
+  font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif; font-size: 22px; font-weight: 900;
+  fill: var(--sp-paper); text-anchor: middle; dominant-baseline: central; opacity: 0;
+  transform-box: fill-box; transform-origin: 50% 50%;
+}
+.sp .cg-out.lit .cg-frame { fill: #5a3815; stroke: var(--sp-hot); animation: spCgLit .8s both; }
+.sp .cg-out.lit .cg-logo { opacity: 1; animation: spPop .5s .3s cubic-bezier(.3, 1.7, .5, 1) both; }
+
+/* ---------- keyframes for the two themes ---------- */
+@keyframes spBlockStage { from { opacity: 0; transform: translate(-50%, -50%) scale(.85); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+@keyframes spBlockDrop {
+  0% { opacity: 0; transform: translateY(-120px); animation-timing-function: cubic-bezier(.5, 0, 1, .6); }
+  42% { opacity: 1; transform: translateY(0); }
+  56% { transform: translateY(0) scale(1.1, .88); }
+  72% { transform: translateY(0) scale(.97, 1.05); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes spBlockLetter {
+  0% { opacity: 0; transform: translateY(-.9em) scale(.8); animation-timing-function: cubic-bezier(.5, 0, 1, .6); }
+  50% { opacity: 1; transform: translateY(.06em) scale(1.06, .9); }
+  70% { transform: translateY(-.02em) scale(.98, 1.03); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes spCraftIn { from { opacity: 0; transform: translate(-50%, -40%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+@keyframes spCgSlot { from { opacity: 0; } to { opacity: 1; } }
+@keyframes spCgDrop {
+  0% { opacity: 0; transform: translateY(-34px) scale(.7); animation-timing-function: cubic-bezier(.5, 0, 1, .6); }
+  60% { opacity: 1; transform: translateY(3px) scale(1.06); }
+  80% { transform: translateY(-1px) scale(.98); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes spCgLit {
+  0% { fill: #241710; stroke: #7a5230; }
+  35% { fill: #ffd27a; stroke: #fff1c4; }
+  100% { fill: #5a3815; stroke: var(--sp-hot); }
+}
+
+/* ==========================================================
+   Creeper blast: a green block monster walks up, its body flickers
+   as the fuse burns, then it blows up at the impact (2.0 s).
+   ========================================================== */
+.sp.theme-creeper {
+  --sp-void: #050a05;
+  --sp-ink: #020302;
+  --sp-wine: #0d1c0d;
+  --sp-deep: #2e7a22;
+  --sp-red: #4fa33a;
+  --sp-hot: #8fe06b;
+  --sp-paper: #eef7e6;
+  --mist-1: rgba(79, 163, 58, .36);
+  --mist-2: rgba(46, 122, 34, .26);
+  --mist-3: rgba(5, 20, 5, .15);
+  --glow-1: rgba(143, 224, 107, .4);
+  --glow-2: rgba(79, 163, 58, .15);
+  --glow-shadow: rgba(143, 224, 107, .55);
+  --ring-glow: rgba(230, 255, 210, .6);
+  --ray: rgba(220, 255, 210, .7);
+  --slash-glow: rgba(143, 224, 107, .7);
+  --kanji-color: #ffb347;
+  --kanji-glow: rgba(255, 179, 71, .45);
+  --bar-glow: rgba(143, 224, 107, .8);
+  --seam-glow: rgba(143, 224, 107, .7);
+  --splat: #2e7a22;
+}
+.sp.theme-creeper .sp-slash, .sp.theme-creeper .sp-rays, .sp.theme-creeper .sp-splat { display: none; }
+.sp.theme-creeper .sp-beat { animation: none; }
+.sp.theme-creeper .sp-eye { animation: crApproach 1.2s .35s linear both; }
+.sp.theme-creeper .sp-title span {
+  animation-name: crLetter; animation-duration: .6s; animation-timing-function: steps(5, end);
+  text-shadow: .05em .05em 0 #2e7a22;
+}
+.sp .cr-bob { animation: crBob .4s steps(1, end) infinite; }
+.sp .cr-body { animation: crGone .01s 2s both; }
+.sp .cr-charge { opacity: 0; animation: crCharge .5s 1.5s linear both; }
+.sp .cr-bit { animation: crBit 1.1s 2s cubic-bezier(.1, .7, .3, 1) both; }
+.sp .cr-smoke { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: crSmoke 1.4s ease-out both; }
+
+@keyframes crApproach {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.1); animation-timing-function: step-end; }
+  8% { opacity: 1; transform: translate(-50%, -50%) scale(.1); animation-timing-function: step-end; }
+  30% { transform: translate(-50%, -50%) scale(.3); animation-timing-function: step-end; }
+  55% { transform: translate(-50%, -50%) scale(.55); animation-timing-function: step-end; }
+  80% { transform: translate(-50%, -50%) scale(.8); animation-timing-function: step-end; }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes crBob { 0% { transform: translateY(0); } 50% { transform: translateY(-7px); } 100% { transform: translateY(0); } }
+@keyframes crCharge {
+  0%, 18% { opacity: 0; }
+  18.1%, 30% { opacity: 1; }
+  30.1%, 40% { opacity: 0; }
+  40.1%, 48% { opacity: 1; }
+  48.1%, 54% { opacity: 0; }
+  54.1%, 59% { opacity: 1; }
+  59.1%, 63% { opacity: 0; }
+  63.1%, 66% { opacity: 1; }
+  66.1%, 68% { opacity: 0; }
+  68.1%, 100% { opacity: 1; }
+}
+@keyframes crGone { from { opacity: 1; } to { opacity: 0; } }
+@keyframes crBit {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)); }
+}
+@keyframes crSmoke {
+  0% { opacity: 0; transform: translate(0, 0) scale(.6); }
+  30% { opacity: .85; transform: translate(0, -12px) scale(1); }
+  100% { opacity: 0; transform: translate(0, -70px) scale(1.5); }
+}
+@keyframes crLetter {
+  0% { opacity: 0; transform: translate(.15em, -.25em) scale(1.7); filter: blur(6px); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
